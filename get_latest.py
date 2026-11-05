@@ -1,18 +1,27 @@
+from typing import Literal
+import os
 import requests
 
-def main():
-    response = requests.get("https://api.purpurmc.org/v2/purpur")
+PROJECT: Literal["purpur", "paper"] = os.environ.get("PROJECT", "paper")
+
+def get_json(url: str):
+    response = requests.get(url)
     response.raise_for_status()
+    return response.json()
 
-    latest = response.json()["metadata"]["current"]
+def get_url():
 
-    response = requests.get(f"https://api.purpurmc.org/v2/purpur/{latest}")
-    response.raise_for_status()
+    if PROJECT == "purpur":
+        version = get_json("https://api.purpurmc.org/v2/purpur")["metadata"]["current"]
+        build = get_json(f"https://api.purpurmc.org/v2/purpur/{version}")["builds"]["latest"]
 
-    build = response.json()["builds"]["latest"]
+        print(f"https://api.purpurmc.org/v2/purpur/{version}/{build}/download")
 
-    print(f"latest version: {latest}, build: {build}")
+    elif PROJECT == "paper":
+        version = get_json("https://fill.papermc.io/v3/projects/paper/versions")["versions"][0]["version"]["id"]
+        build_info = get_json(f"https://fill.papermc.io/v3/projects/paper/versions/{version}/builds")[0]
 
+        print(build_info["downloads"]["server:default"]["url"])
 
 if __name__ == "__main__":
-    main()
+    get_url()

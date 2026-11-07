@@ -1,0 +1,3 @@
+#!/bin/sh
+# start java using exec
+exec  /opt/java/openjdk/bin/java ${JAVAARGS} -jar /opt/minecraft.jar --nogui

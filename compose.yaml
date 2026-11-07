@@ -1,7 +1,11 @@
 services:
   minecraft:
     container_name: minecraft-26.3
-    image: localhost:purpur-latest
+    hostname: minecraft
+    build:
+      args:
+        MEMORY: 18G
+        DOWNLOAD_URL: https://fill-data.papermc.io/v1/objects/9601f9a26a2a52a0f2c807cf1abf691f96ee4fb287878313b601cebc2c51eabf/paper-26.3-244.jar
     restart: on-failure
     user: 1000:1000
     ports:
@@ -16,6 +20,7 @@ services:
       - "logs:/data/logs"
 
     pre_start:
+      # fix permissions (with root)
       - image: busybox
         user: root
         command: sh -c 'chown -R 1000:1000 /data'

@@ -1,7 +1,11 @@
 services:
   minecraft:
     container_name: minecraft-26.3
-    image: localhost:paper-latest
+    hostname: minecraft
+    build:
+      args:
+        MEMORY: 4G
+        DOWNLOAD_URL: https://fill-data.papermc.io/v1/objects/9601f9a26a2a52a0f2c807cf1abf691f96ee4fb287878313b601cebc2c51eabf/paper-26.3-244.jar
     user: 1000:1000
     ports:
       - "127.0.0.1:8000:8000/tcp" # rcon
@@ -10,3 +14,8 @@ services:
 
     volumes:
       - "./Data:/data"
+
+    pre_start:
+      - image: busybox
+        user: root
+        command: sh -c 'chown -R 1000:1000 /data'

@@ -4,7 +4,7 @@ FROM docker.io/library/eclipse-temurin:25-jre
 ARG MEMORY="18G"
 ARG DOWNLOAD_URL
 
-ARG JAVAARGS="-Xms${MEMORY} -Xmx${MEMORY} -XX:+UseZGC -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders -XX:+AlwaysPreTouch -XX:TrimNativeHeapInterval=5000 -XX:+UseLargePages"
+ENV JAVAARGS="-Xms${MEMORY} -Xmx${MEMORY} -XX:+UseZGC -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders -XX:+AlwaysPreTouch -XX:TrimNativeHeapInterval=5000 -XX:+UseLargePages"
 
 # set /data as base directory
 RUN mkdir -p /data

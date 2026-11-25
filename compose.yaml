@@ -8,8 +8,13 @@ services:
         DOWNLOAD_URL: https://fill-data.papermc.io/v1/objects/d158542561e440c4026be7ccb32f551ee88313864792f38ea0ce5d1b88f1b27c/paper-26.3-246.jar
     restart: on-failure
     user: 1000:1000
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m # make container rootfs immutable except tmp
     cap_add:
       - IPC_LOCK # required for huge pages
+    security_opt:
+      - no-new-privileges:true
     ulimits:
       memlock: -1 # disable memory locking limit (huge pages)
     ports:

@@ -2,10 +2,12 @@ services:
   minecraft:
     container_name: minecraft-26.3
     hostname: minecraft
+    stop_grace_period: 5m # to save the world
+    stop_signal: SIGTERM
     build:
       args:
         MEMORY: 4G
-        DOWNLOAD_URL: https://fill-data.papermc.io/v1/objects/9601f9a26a2a52a0f2c807cf1abf691f96ee4fb287878313b601cebc2c51eabf/paper-26.3-244.jar
+        DOWNLOAD_URL: ${DOWNLOAD_URL}
     user: 1000:1000
     ports:
       - "127.0.0.1:8000:8000/tcp" # rcon
@@ -16,6 +18,28 @@ services:
       - "./Data:/data"
 
     pre_start:
+      # fix permissions (with root)
       - image: busybox
         user: root
+        volumes:
+          - "./Data:/data"
         command: sh -c 'chown -R 1000:1000 /data'
+
+      # update plugins
+      - image: ghcr.io/itzg/minecraft-server:latest
+        user: 1000:1000
+        entrypoint: mc-image-helper modrinth
+        configs:
+          - source: plugins
+            target: /data/plugins.txt
+        command: [
+          --game-version=26.3,
+          --allowed-version-type=release,
+          --skip-up-to-date,
+          --loader=paper,
+          --output-directory=/data,
+          --projects=@/plugins.txt
+        ]
+        volumes:
+          - "./Data/plugins:/data/plugins"
+          - "./plugins.txt:/plugins.txt:ro"

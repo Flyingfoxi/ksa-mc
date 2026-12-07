@@ -4,10 +4,12 @@ services:
     hostname: minecraft
     build:
       args:
-        MEMORY: 16G
-        DOWNLOAD_URL: https://fill-data.papermc.io/v1/objects/2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364/paper-26.3-273.jar
+        MEMORY: 24G
+        DOWNLOAD_URL: ${DOWNLOAD_URL}
     restart: on-failure
     user: 1000:1000
+    stop_grace_period: 5m # to save the world
+    stop_signal: SIGTERM
     cap_add:
       - IPC_LOCK # required for huge pages
     security_opt:
@@ -30,8 +32,31 @@ services:
       # fix permissions (with root)
       - image: busybox
         user: root
+        volumes:
+        - "data:/data"
+        - "world:/data/world"
+        - "plugins:/data/plugins"
+        - "logs:/data/logs"
         command: sh -c 'chown -R 1000:1000 /data'
 
+      # update plugins
+      - image: ghcr.io/itzg/minecraft-server:latest
+        user: 1000:1000
+        entrypoint: mc-image-helper modrinth
+        configs:
+          - source: plugins
+            target: /data/plugins.txt
+        command: [
+          --game-version=26.3,
+          --allowed-version-type=release,
+          --skip-up-to-date,
+          --loader=paper,
+          --output-directory=/data,
+          --projects=@/plugins.txt
+        ]
+        volumes:
+          - "plugins:/data/plugins"
+          - "./plugins.txt:/plugins.txt:ro"
 
 volumes:
   data:
@@ -61,3 +86,8 @@ volumes:
       type: zfs
       device: zdata/minecraft/logs
       o: rw
+
+
+configs:
+  plugins-file:
+    file: plugins.txt

@@ -1,7 +1,7 @@
 FROM docker.io/library/eclipse-temurin:25-jre
 
-# Memory: 18G = 9216 * 2048K huge pages
-ARG MEMORY="18G"
+# Memory: 24 + 1 GB = 12800 * 2048K huge pages
+ARG MEMORY="24G"
 ARG DOWNLOAD_URL
 
 ENV JAVAARGS="-Xms${MEMORY} -Xmx${MEMORY} -XX:+UseZGC -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders -XX:+AlwaysPreTouch -XX:TrimNativeHeapInterval=5000 -XX:+UseLargePages"

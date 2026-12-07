@@ -1,0 +1,5 @@
+VCAqN1ln # https://modrinth.com/plugin/maintenance
+DVuSteyb # https://modrinth.com/plugin/lightbans
+9eGKb6K1 # https://modrinth.com/plugin/simple-voice-chat
+oLV8Vvxy # https://modrinth.com/plugin/prism
+nfGCP9fk # https://modrinth.com/plugin/nbtapi (required by prism)
